@@ -5,6 +5,8 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { currentPushState, isBrave, subscribeThisDevice, type PushState } from "@/lib/push-client";
+import { showDemoNotice } from "@/components/demo/notice";
+import { isDemoBrowser } from "@/lib/demo";
 import { BRAVE_PUSH_PATH, pushFailureDetail, pushFailureHelp, toFailure, type PushFailure } from "@/lib/push-errors";
 import { cn } from "@/lib/utils";
 import { removePushSubscriptionAction, savePushSubscriptionAction, sendTestPushAction } from "@/server/push";
@@ -23,6 +25,7 @@ const TEXT: Record<Exclude<PushState, "checking">, string> = {
  * dados apagados). Reenvia uma vez por sessão; o servidor só atualiza.
  */
 function resync(subscription: PushSubscription) {
+  if (isDemoBrowser()) return;
   const key = `kairos-push-sync:${subscription.endpoint.slice(-24)}`;
   try {
     if (sessionStorage.getItem(key)) return;
@@ -59,7 +62,8 @@ export function PushToggle({ compact = false, className }: { compact?: boolean; 
   }, []);
 
   if (state === "checking") return null;
-  if (compact && state !== "off") return null;
+  // o convite da tela inicial não faz sentido para quem só está olhando
+  if (compact && (state !== "off" || isDemoBrowser())) return null;
 
   const fail = (f: PushFailure) => {
     setFailure(f);
@@ -68,6 +72,7 @@ export function PushToggle({ compact = false, className }: { compact?: boolean; 
 
   const activate = () =>
     start(async () => {
+      if (isDemoBrowser()) return showDemoNotice();
       const result = await subscribeThisDevice();
       if (result.status === "denied") {
         setFailure(null);
@@ -101,6 +106,8 @@ export function PushToggle({ compact = false, className }: { compact?: boolean; 
 
   const deactivate = () =>
     start(async () => {
+      // não cancela a inscrição real deste aparelho
+      if (isDemoBrowser()) return showDemoNotice();
       if (subscription) {
         await removePushSubscriptionAction(subscription.endpoint);
         await subscription.unsubscribe().catch(() => false);
@@ -112,6 +119,7 @@ export function PushToggle({ compact = false, className }: { compact?: boolean; 
 
   const test = () =>
     start(async () => {
+      if (isDemoBrowser()) return showDemoNotice();
       const result = await sendTestPushAction();
       if (result.ok) toast.success(result.message);
       else toast.error(result.message);

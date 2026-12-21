@@ -14,6 +14,7 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { showDemoNotice } from "@/components/demo/notice";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { parseCapture } from "@/lib/capture/parse";
 import { capturePreview, type CapturePreview } from "@/lib/capture/preview";
@@ -23,6 +24,7 @@ import {
   searchDestinations,
   type Destination,
 } from "@/lib/navigation";
+import { isDemoBrowser } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 import { sendChatMessageAction } from "@/server/chat";
 
@@ -167,6 +169,11 @@ function CommandPalette({
     if (option.blocked) {
       close();
       router.push("/financas");
+      return;
+    }
+    if (isDemoBrowser()) {
+      close();
+      showDemoNotice(trimmed);
       return;
     }
     const data = new FormData();

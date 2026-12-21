@@ -1,10 +1,13 @@
 import { ShieldCheckIcon } from "lucide-react";
 import Image from "next/image";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { Hourglass } from "@/components/brand/hourglass";
 import { iconButtonClass } from "@/components/shell/styles";
+import { demoCredentials } from "@/lib/demo";
+import { DemoButton } from "./demo-button";
 import { GoogleButton } from "./google-button";
 
 async function LoginError({
@@ -21,9 +24,17 @@ async function LoginError({
       className="flex items-start gap-2.5 rounded-[14px] border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive"
     >
       <ShieldCheckIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-      Não foi possível entrar. Esta conta não tem acesso ao KAIROS.
+      {erro === "demo"
+        ? "A demonstração está indisponível agora. Tente de novo em instantes."
+        : "Não foi possível entrar. Esta conta não tem acesso ao KAIROS."}
     </p>
   );
+}
+
+/** Botão de visitante: só aparece se o deploy tiver a conta de demonstração. */
+async function DemoEntry() {
+  await connection();
+  return demoCredentials() ? <DemoButton /> : null;
 }
 
 export default function EntrarPage({
@@ -77,6 +88,9 @@ export default function EntrarPage({
 
             <div className="grid grid-cols-1 gap-3">
               <GoogleButton />
+              <Suspense>
+                <DemoEntry />
+              </Suspense>
               <Suspense>
                 <LoginError searchParams={searchParams} />
               </Suspense>

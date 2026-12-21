@@ -1,5 +1,6 @@
 import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon, type LucideIcon } from "lucide-react";
 import { MoneyText } from "@/components/app/money";
+import { formatBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { deltaTone, formatPct } from "@/lib/viz";
 import { Count, type CountFormat } from "./count";
@@ -65,6 +66,11 @@ export function Metric({
   highlight?: boolean;
   className?: string;
 }) {
+  // Valor longo (ex.: "+ R$ 4.266,40") encolhe para caber no cartão, em vez de
+  // quebrar a linha depois do sinal. O +2 é o sinal e o espaço.
+  const money = format === "brl" || format === "brl-signed";
+  const chars = money ? formatBRL(Math.abs(value)).length + (format === "brl-signed" || value < 0 ? 2 : 0) : 0;
+
   return (
     <article
       className={cn(
@@ -87,9 +93,14 @@ export function Metric({
           <Icon className="size-3.5" />
         </span>
       </div>
-      <strong className="mt-1 mb-1.5 block text-[clamp(1.3rem,2vw,1.85rem)] leading-[1.05] font-extrabold tracking-[-0.052em]">
-        <Count value={value} format={format} />
-      </strong>
+      <div className="@container mt-1 mb-1.5">
+        <strong
+          className={cn("block text-[clamp(1.3rem,2vw,1.85rem)] leading-[1.05] font-extrabold tracking-[-0.052em]", money && "whitespace-nowrap")}
+          style={money ? { fontSize: `min(clamp(1.3rem, 2vw, 1.85rem), ${195 / chars}cqi)` } : undefined}
+        >
+          <Count value={value} format={format} />
+        </strong>
+      </div>
       <div className="min-w-0 text-[0.6875rem] text-muted-foreground">
         {typeof footer === "string" ? <MoneyText>{footer}</MoneyText> : footer}
       </div>

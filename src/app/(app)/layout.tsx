@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { DemoMode } from "@/components/demo/demo-mode";
 import { ShellFooter } from "@/components/shell/client-bits";
 import { BottomDock, MobileDock, SectionTabs, SideDock } from "@/components/shell/docks";
 import { QuickAdd, QuickAddPlaceholder } from "@/components/shell/quick-add";
@@ -30,6 +31,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             id="conteudo"
             className="glass-stage min-w-0 rounded-[23px] px-4 pt-5 pb-6 md:rounded-[34px] md:px-[clamp(25px,3.2vw,49px)] md:pt-[clamp(19px,2.15vw,35px)] md:pb-24"
           >
+            <DemoMode />
             <Suspense fallback={null}>
               <SectionTabs />
             </Suspense>
