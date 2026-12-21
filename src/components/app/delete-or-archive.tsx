@@ -3,8 +3,10 @@
 import { ArchiveIcon, Trash2Icon } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { showDemoNotice } from "@/components/demo/notice";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { isDemoBrowser } from "@/lib/demo";
 
 /**
  * Excluir uma conta ou um cartão. Sem lançamentos: exclui. Com lançamentos:
@@ -30,6 +32,11 @@ export function DeleteOrArchive({
 
   const run = (mode: "archive" | "delete") =>
     start(async () => {
+      if (isDemoBrowser()) {
+        setOpen(false);
+        showDemoNotice();
+        return;
+      }
       const fd = new FormData();
       fd.set("id", id);
       fd.set("mode", mode);

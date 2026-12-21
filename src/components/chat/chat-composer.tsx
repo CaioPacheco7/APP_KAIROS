@@ -24,7 +24,7 @@ export function ChatComposer({
   });
 
   return (
-    <form onSubmit={onSubmit} className="grid grid-cols-1 gap-3">
+    <form onSubmit={onSubmit} data-demo-capture className="grid grid-cols-1 gap-3">
       <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5">
         {suggestions.map((s) => (
           <button

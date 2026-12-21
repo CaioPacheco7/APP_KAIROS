@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { DEMO_COOKIE } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 import { clearOnboardedCookie } from "@/server/core/onboarding-cookie";
 
@@ -12,6 +14,7 @@ export async function GET(request: Request) {
     if (!error) {
       // quem entrou agora pode ser outra pessoa: a entrevista é conferida de novo no banco
       await clearOnboardedCookie();
+      (await cookies()).delete(DEMO_COOKIE);
       return NextResponse.redirect(`${origin}/`);
     }
   }

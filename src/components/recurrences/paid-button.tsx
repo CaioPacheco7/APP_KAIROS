@@ -2,8 +2,10 @@
 
 import { CheckIcon, RotateCcwIcon } from "lucide-react";
 import { useState, useTransition } from "react";
+import { showDemoNotice } from "@/components/demo/notice";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { isDemoBrowser } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 import { setPaidAction } from "@/server/recurrences";
 
@@ -32,6 +34,11 @@ export function PaidButton({
 
   const send = (paid: boolean, beforeStart = false) =>
     start(async () => {
+      if (isDemoBrowser()) {
+        setOpen(false);
+        showDemoNotice();
+        return;
+      }
       const fd = new FormData();
       fd.set("id", id);
       fd.set("paid", String(paid));
